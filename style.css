@@ -113,8 +113,9 @@ dialog p { margin: 0; }
   translate: -50%;
 }
 
-.task header { display: flex; justify-content: space-between; align-items: start; gap: 16px; }
+.task header { display: flex; justify-content: space-between; align-items: start; gap: 16px; margin-bottom: 10px; }
 h1 { margin: 0 0 10px; font-size: 1.15rem; }
+.task h1 { margin: 0; }
 #progress { color: var(--muted); white-space: nowrap; }
 #answer-form { display: flex; gap: 12px; align-items: center; }
 #answer { display: flex; flex: 1; flex-wrap: wrap; gap: 6px; }

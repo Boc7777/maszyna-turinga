@@ -129,9 +129,9 @@ test("edycja grafu poprawia policzalne odpowiedzi w pozostałych pytaniach", () 
   assert.deepEqual(entries[0], base()[0]);
 });
 
-test("przykład z README da się zaimportować", () => {
-  const readme = require("node:fs").readFileSync(`${__dirname}/README.md`, "utf8");
-  assert.equal(allQuestions(parseImport(readme)).length, 2);
+test("przykład z docs/format.md da się zaimportować", () => {
+  const text = require("node:fs").readFileSync(`${__dirname}/docs/format.md`, "utf8");
+  assert.equal(allQuestions(parseImport(text)).length, 2);
 });
 
 test("zbuduj maszynę: inna, ale równoważna przechodzi, błędna dostaje słowo, na którym się myli", () => {
