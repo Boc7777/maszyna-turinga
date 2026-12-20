@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Maszyna Turinga</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto">
+          <path class="arrow" d="M0 0L10 5L0 10z" />
+        </marker>
+        <marker id="arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto">
+          <path class="arrow active" d="M0 0L10 5L0 10z" />
+        </marker>
+      </defs>
+    </svg>
+
+    <main id="home">
+      <section class="list">
+        <div class="filters">
+          <label><input type="checkbox" id="select-all" /> Zaznacz wszystko</label>
+          <span id="selected-count"></span>
+          <select id="filter-rating" aria-label="Filtr oceny">
+            <option value="">Każda ocena</option>
+            <option value="none">Nieocenione</option>
+            <option value="easy">Łatwe</option>
+            <option value="medium">Średnie</option>
+            <option value="hard">Trudne</option>
+          </select>
+          <select id="filter-type" aria-label="Filtr kategorii">
+            <option value="">Każda kategoria</option>
+            <option value="state">Stan</option>
+            <option value="language">Język</option>
+            <option value="complexity">Złożoność</option>
+            <option value="deterministic">Determinizm</option>
+            <option value="build">Zbuduj maszynę</option>
+            <option value="text">Opis słowny</option>
+          </select>
+        </div>
+        <ul id="tiles"></ul>
+        <div id="no-tiles">
+          <p></p>
+          <button id="load-starter">Wczytaj zestaw startowy</button>
+        </div>
+      </section>
+
+      <section id="preview" aria-label="Podgląd"></section>
+
+      <footer>
+        <button id="add-task" aria-label="Dodaj nowe zadanie" title="Dodaj nowe zadanie">+</button>
+        <button id="start-study" class="primary"></button>
+        <button id="open-import">Import</button>
+        <button id="open-export">Eksport</button>
+      </footer>
+    </main>
+
+    <main id="study" hidden>
+      <section class="task">
+        <header>
+          <h1 id="question"></h1>
+          <span id="progress"></span>
+          <button class="to-home">Zakończ</button>
+        </header>
+        <form id="answer-form">
+          <div id="answer"></div>
+          <button class="primary">Sprawdź</button>
+          <button type="button" id="show-solution">Pokaż rozwiązanie</button>
+        </form>
+        <div id="feedback" role="status"></div>
+      </section>
+
+      <nav class="tools">
+        <button id="show-steps">Krok po kroku</button>
+        <button id="show-hint">Podpowiedź</button>
+      </nav>
+
+      <section class="board">
+        <div class="workspace">
+          <div id="build"></div>
+          <svg id="graph" role="img" aria-label="Graf maszyny Turinga"></svg>
+        </div>
+        <div id="tape" aria-label="Taśma"></div>
+        <p id="no-graph">To zadanie nie ma grafu. Opisz rozwiązanie własnymi słowami i porównaj je z wzorcowym.</p>
+      </section>
+
+      <aside>
+        <div id="steps" hidden>
+          <label>Input <input id="input" autocomplete="off" spellcheck="false" /></label>
+          <ol id="history"></ol>
+          <p id="status" role="status"></p>
+          <p class="output">Output: <output id="output"></output></p>
+          <div id="choices"></div>
+          <button id="back">Cofnij</button>
+        </div>
+        <p id="hint" hidden></p>
+        <p id="empty">Uruchom maszynę krok po kroku albo zajrzyj do podpowiedzi.</p>
+      </aside>
+
+      <footer>
+        <span>Jak poszło?</span>
+        <button data-rating="easy">Łatwe</button>
+        <button data-rating="medium">Średnie</button>
+        <button data-rating="hard">Trudne</button>
+      </footer>
+    </main>
+
+    <main id="summary" hidden>
+      <h1>Koniec sesji</h1>
+      <p id="summary-text"></p>
+      <div>
+        <button id="restart">Zacznij od nowa</button>
+        <button class="to-home primary">Strona główna</button>
+      </div>
+    </main>
+
+    <template id="machine-form">
+      <div class="row">
+        <label>Stan początkowy <input name="start" required autocomplete="off" spellcheck="false" /></label>
+        <label>Stany końcowe <input name="accept" autocomplete="off" spellcheck="false" placeholder="np. qk, qf" /></label>
+        <label>Puste pole <input name="blank" required maxlength="1" autocomplete="off" spellcheck="false" /></label>
+      </div>
+      <table>
+        <thead><tr><th>Z</th><th>Czyta</th><th>Pisze</th><th>Ruch</th><th>Do</th><th></th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <button type="button" class="add-row">+ przejście</button>
+    </template>
+
+    <main id="editor" hidden>
+      <form id="task-form">
+        <h1 id="editor-title"></h1>
+        <label>Skrót <input name="title" required autocomplete="off" /></label>
+        <label>Polecenie <textarea name="question" rows="2" required></textarea></label>
+        <label>Kategoria
+          <select name="type">
+            <option value="language">Język lub działanie</option>
+            <option value="state">Stan po n krokach</option>
+            <option value="complexity">Złożoność czasowa</option>
+            <option value="deterministic">Determinizm</option>
+            <option value="build">Zbuduj maszynę</option>
+            <option value="text">Opis słowny</option>
+          </select>
+        </label>
+        <fieldset id="state-fields">
+          <label>Słowo <input name="input" autocomplete="off" spellcheck="false" required /></label>
+          <label>Liczba kroków <input name="steps" type="number" min="0" max="10000" required /></label>
+        </fieldset>
+        <fieldset id="build-fields">
+          <label>Alfabet wejścia <input name="alphabet" autocomplete="off" spellcheck="false" placeholder="np. ab" required /></label>
+          <label>Co sprawdzać
+            <select name="check">
+              <option value="accept">tylko akceptację</option>
+              <option value="output">akceptację i output</option>
+              <option value="tape">też położenie wyniku i głowicy</option>
+            </select>
+          </label>
+          <label>Wzorzec wejścia (opcjonalny) <input name="pattern" autocomplete="off" spellcheck="false" placeholder="np. ^[ab]+$" /></label>
+        </fieldset>
+        <label>Odpowiedź <span id="edit-answer"></span></label>
+        <label>Podpowiedź <textarea name="hint" rows="2"></textarea></label>
+
+        <h2 id="machine-heading">Przejścia</h2>
+        <p id="shared-graph"></p>
+        <div id="edit-machine"></div>
+      </form>
+
+      <section class="board">
+        <svg id="edit-graph" role="img" aria-label="Podgląd grafu"></svg>
+        <p>Przeciągnij stan, żeby go przesunąć. Kliknij etykietę strzałki, żeby znaleźć ją w tabelce.</p>
+      </section>
+
+      <footer>
+        <ul id="notes" role="status"></ul>
+        <button id="cancel-edit">Anuluj</button>
+        <button form="task-form" class="primary">Zapisz</button>
+      </footer>
+    </main>
+
+    <dialog id="import">
+      <form method="dialog">
+        <h1>Import zadań</h1>
+        <p>Masz zadanie na zdjęciu? Wklej tę instrukcję do czatu razem ze zdjęciem, a odpowiedź wklej poniżej.</p>
+        <button type="button" id="copy-prompt">Kopiuj instrukcję dla czatu</button>
+        <textarea id="import-text" rows="10" spellcheck="false" placeholder="Wklej tutaj JSON" aria-label="JSON do importu"></textarea>
+        <button type="button" id="add-starter">Wstaw zestaw startowy</button>
+        <label>albo wybierz plik: <input type="file" id="import-file" accept=".json,application/json" /></label>
+        <p id="import-message" role="alert"></p>
+        <div id="conflict" class="buttons" hidden>
+          <button type="button" class="primary" data-conflict="new">Dodaj jako nowe</button>
+          <button type="button" data-conflict="replace">Zastąp moje</button>
+          <button type="button" data-conflict="skip">Pomiń je</button>
+        </div>
+        <div class="buttons">
+          <button>Anuluj</button>
+          <button type="button" id="import-run" class="primary">Importuj</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="export">
+      <form method="dialog">
+        <h1>Eksport</h1>
+        <p id="export-count"></p>
+        <label><input type="checkbox" id="export-ratings" /> Dołącz oceny</label>
+        <div class="buttons">
+          <button>Anuluj</button>
+          <button type="button" id="export-run" class="primary">Pobierz plik</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" role="status" hidden><span></span><button>Cofnij</button></div>
+
+    <script src="engine.js"></script>
+    <script src="starter.js"></script>
+    <script src="library.js"></script>
+    <script src="graph.js"></script>
+    <script src="home.js"></script>
+    <script src="machine-form.js"></script>
+    <script src="study.js"></script>
+    <script src="editor.js"></script>
+    <script>
+      showHome();
+    </script>
+  </body>
+</html>
